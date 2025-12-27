@@ -162,6 +162,24 @@ func parseMaps(stubAreaStart, stubAreaEnd, minLen uintptr) ([]mapsRegion, error)
 //   - precompiled seccomp rules to trap application system calls.
 //   - reserved space for stub-thread stack regions.
 func stubInit() {
+	// Set SA_NOCLDWAIT for SIGCHLD to automatically reap child processes.
+	// This prevents zombie accumulation from sysmsg stub threads that exit
+	// unexpectedly. These threads are "fire and forget" - we detect their
+	// death via ESRCH when trying to signal them, not via wait().
+	act := linux.SigAction{
+		Handler: linux.SIG_DFL,
+		Flags:   linux.SA_NOCLDWAIT,
+	}
+	if _, _, errno := unix.RawSyscall6(
+		unix.SYS_RT_SIGACTION,
+		uintptr(unix.SIGCHLD),
+		uintptr(unsafe.Pointer(&act)),
+		0, // oldact
+		8, // sigsetsize
+		0, 0); errno != 0 {
+		panic(fmt.Sprintf("sigaction(SIGCHLD) failed: %v", errno))
+	}
+
 	// *--------stubStart-------------------*
 	// |--------stubInitProcess-------------|
 	// | stub code to init stub processes   |
