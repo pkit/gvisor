@@ -900,6 +900,9 @@ func (s *Sandbox) createSandboxProcess(conf *config.Config, args *Args, startSyn
 	// Set Args[0] to make easier to spot the sandbox process. Otherwise it's
 	// shown as `exe`.
 	cmd.Args[0] = "runsc-sandbox"
+	if conf.ProcName != "" {
+		cmd.Args[0] += "[" + conf.ProcName + "]"
+	}
 
 	// Transfer FDs that need to be present before the "boot" command.
 	// Start at 3 because 0, 1, and 2 are taken by stdin/out/err.

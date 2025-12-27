@@ -1321,6 +1321,9 @@ func (c *Container) createGoferProcess(conf *config.Config, mountHints *boot.Pod
 	// Set Args[0] to make easier to spot the gofer process. Otherwise it's
 	// shown as `exe`.
 	cmd.Args[0] = "runsc-gofer"
+	if conf.ProcName != "" {
+		cmd.Args[0] += "[" + conf.ProcName + "]"
+	}
 
 	// Tranfer FDs that need to be present before the "gofer" command.
 	// Start at 3 because 0, 1, and 2 are taken by stdin/out/err.

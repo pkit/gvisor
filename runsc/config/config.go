@@ -414,6 +414,10 @@ type Config struct {
 	// UseCPUNums causes the sentry to use KVM CPU numbers as CPU numbers in the
 	// sentry. This is necessary to support features like rseq.
 	UseCPUNums bool `flag:"kvm-use-cpu-nums"`
+
+	// ProcName is an identifier that is appended to process names to make
+	// it easier to identify which container a process belongs to.
+	ProcName string `flag:"proc-name"`
 }
 
 func (c *Config) validate() error {
